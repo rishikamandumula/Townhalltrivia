@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Real or fake trial names?</title>
+<meta name="claude:search" content="A short self-scoring quiz where each round shows several names and you tap every one that is a real oncology clinical trial, since some are made up, such as CLEOPATRA versus PEMBRO-PALOOZA. Six themed rounds like breast cancer, lymphoma, GVHD and CAR T. After each round it shows which were real with their ClinicalTrials.gov NCT IDs and a fun fact. Navy and teal quiz card look. Also known as an oncology trial acronym guessing game or clinical research icebreaker.">
+<style>
+:root {
+  --bg: #F3F7FA;
+  --surface: #FFFFFF;
+  --ink: #14243A;
+  --muted: #4C6078;
+  --line: #CBD8E3;
+  --accent: #14506B;
+  --accent-ink: #FFFFFF;
+  --red: #B3203B;
+  --ok-bg: #E0F1EC;
+  --bad-bg: #FBE4E9;
+  --sel-bg: #E4F0F6;
+  --tag: #E4F0F6;
+  --tag-edge: #2A8FB0;
+  --band: #14304F;
+  --band-ink: #FFFFFF;
+  --display: Georgia, "Times New Roman", serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1622; --surface: #132233; --ink: #EAF1F7; --muted: #A5B7C8; --line: #29405A;
+    --accent: #4DB3D6; --accent-ink: #04141D; --red: #FF7A90;
+    --ok-bg: #12382F; --bad-bg: #3F1D27; --sel-bg: #17303F; --tag: #17303F; --tag-edge: #4DB3D6;
+    --band: #0E2238; --band-ink: #EAF1F7;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1622; --surface: #132233; --ink: #EAF1F7; --muted: #A5B7C8; --line: #29405A;
+  --accent: #4DB3D6; --accent-ink: #04141D; --red: #FF7A90;
+  --ok-bg: #12382F; --bad-bg: #3F1D27; --sel-bg: #17303F; --tag: #17303F; --tag-edge: #4DB3D6;
+  --band: #0E2238; --band-ink: #EAF1F7;
+  color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: inherit; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--body); -webkit-text-size-adjust: 100%; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--band); z-index: 10; }
+.band { background: var(--band); color: var(--band-ink); padding: 28px 20px 30px; }
+.wrap { max-width: 620px; margin: 0 auto; }
+h1 { font: 700 clamp(30px, 8vw, 42px)/1.05 var(--display); margin: 0 0 10px; letter-spacing: -0.01em; }
+.lede { margin: 0; opacity: .92; max-width: 50ch; }
+main { padding: 22px 20px 48px; }
+.progress { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+.dots { display: flex; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.dot.now { background: var(--accent); }
+.dot.done { background: var(--accent); opacity: .55; }
+
+.tag {
+  position: relative; background: var(--tag); color: var(--ink);
+  padding: 24px 22px 20px 56px; margin-bottom: 18px;
+  clip-path: polygon(34px 0, 100% 0, 100% 100%, 34px 100%, 0 50%);
+  border-radius: 6px;
+}
+.tag::before {
+  content: ""; position: absolute; left: 26px; top: 50%; width: 12px; height: 12px;
+  margin-top: -6px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2px var(--tag-edge);
+}
+.tag small { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+.tag .clue { font: 700 clamp(21px, 5.5vw, 26px)/1.2 var(--display); margin: 0; }
+
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 460px) { .options { grid-template-columns: 1fr; } }
+button { font: inherit; color: inherit; }
+.opt {
+  width: 100%; min-height: 76px; padding: 12px 12px; text-align: center;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 12px; cursor: pointer;
+  font: 700 clamp(18px, 4.6vw, 21px)/1.15 var(--display); overflow-wrap: anywhere;
+}
+.opt:hover:not([disabled]) { border-color: var(--accent); }
+.opt[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.opt[disabled] { cursor: default; }
+.opt.ok { background: var(--ok-bg); border-color: var(--accent); }
+.opt.no { background: var(--bad-bg); border-color: var(--red); }
+.opt .badge { display: block; margin-top: 6px; font: 600 14px/1.25 var(--body); color: var(--muted); }
+:focus-visible { outline: 3px solid var(--tag-edge); outline-offset: 2px; }
+
+.why { margin-top: 18px; padding: 14px 16px; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+.why > strong { display: block; margin-bottom: 8px; font-size: 18px; }
+.ids { list-style: none; margin: 0; padding: 0; }
+.ids li { padding: 10px 0; border-top: 1px solid var(--line); }
+.ids li:first-child { border-top: 0; padding-top: 2px; }
+.ids .nm { font: 700 18px/1.2 var(--display); }
+.ids a { color: var(--accent); font-weight: 700; margin-left: 8px; white-space: nowrap; }
+.ids p { margin: 4px 0 0; font-size: 15.5px; }
+.ids .st { color: var(--muted); }
+.btn {
+  display: inline-block; margin-top: 16px; min-height: 48px; padding: 12px 22px; border: 0; border-radius: 10px;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; cursor: pointer;
+}
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); margin-left: 8px; }
+.note { color: var(--muted); font-size: 15px; margin: 14px 0 0; }
+.score { font: 700 clamp(64px, 20vw, 96px)/1 var(--display); margin: 8px 0 0; color: var(--accent); }
+.score span { font-size: .45em; color: var(--muted); font-weight: 600; }
+.verdict { font: 700 24px/1.25 var(--display); margin: 8px 0 8px; }
+.recap { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.recap li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.copied { margin-left: 10px; color: var(--muted); font-size: 15px; }
+@media (prefers-reduced-motion: no-preference) { .opt, .btn { transition: border-color .15s, background-color .15s; } }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Real or fake trial names?</h1>
+    <p class="lede">Oncology trial names are famously creative. In each round, several names are real trials and several are made up. Tap the ones you think are real.</p>
+  </div>
+</header>
+<main>
+  <div class="wrap" id="app" aria-live="polite"></div>
+</main>
+
+<script>
+(function () {
+  var NCT = "https://clinicaltrials.gov/study/";
+  function R(name, nct, fact, stanford) { return { name: name, real: true, nct: nct, fact: fact, stanford: stanford || null }; }
+  function F(name) { return { name: name, real: false }; }
+
+  var ROUNDS = [
+    { topic: "Breast cancer", items: [
+      R("CLEOPATRA", "NCT00567190", "Stands for Clinical Evaluation of Pertuzumab and Trastuzumab. A first-line trial in HER2-positive metastatic breast cancer."),
+      F("TUMOR-ROW"),
+      R("PALLAS", "NCT02513394", "Stands for PALbociclib CoLlaborative Adjuvant Study. It asked whether adding palbociclib to adjuvant endocrine therapy helps in early HR-positive, HER2-negative breast cancer.", "Stanford’s clinical trials site has a listing for this study."),
+      F("PINK-PANTHER-2"),
+      R("I-SPY2", "NCT01042379", "Stands for Investigation of Serial studies to Predict Your Therapeutic Response with Imaging And moLecular analysis 2. It launched in 2010 and is described as the longest-running adaptive platform trial.")
+    ]},
+    { topic: "Lymphoma", items: [
+      F("NODE-ZILLA"),
+      R("ECHELON-2", "NCT01777152", "A double-blind phase 3 trial comparing brentuximab vedotin plus CHP with standard CHOP in CD30-positive mature T-cell lymphomas.", "Stanford’s clinical trials site has a page for this study."),
+      F("Berkeley VII"),
+      R("POLARIX", "NCT03274492", "Compared pola-R-CHP with R-CHOP in previously untreated large B-cell lymphoma. Vincristine was left out of the polatuzumab regimen because of overlapping neurotoxicity."),
+      F("ANTARCTIX"),
+      R("Stanford V", "NCT00003389", "A chemotherapy regimen developed at Stanford. The registry record is the North American intergroup trial E2496, which tested it against ABVD in Hodgkin lymphoma. ABVD remained the standard of care.", "The regimen was developed at Stanford.")
+    ]},
+    { topic: "GVHD and transplant", items: [
+      F("HOST-WITH-THE-MOST"),
+      R("Precision-T", "NCT05316701", "Tested Orca-T, an engineered donor graft, against standard transplant. At one year, survival free from moderate-to-severe chronic GVHD was 78.0% versus 38.4%.", "Orca Bio is based in Menlo Park and named Stanford Health Care among its first sites."),
+      F("GRAFTITUDE-2"),
+      R("REACH3", "NCT03112603", "Compared ruxolitinib with best available therapy in 329 patients with steroid-refractory or steroid-dependent chronic GVHD.")
+    ]},
+    { topic: "Cell therapy and myeloma", items: [
+      R("ELIANA", "NCT02435849", "A global phase 2 trial of tisagenlecleucel CAR T cells in children and young adults with relapsed or refractory B-cell ALL. Long-term follow-up continues in a companion study called PAVO.", "Stanford’s clinical trials site has a listing for this study."),
+      F("ELOISE"),
+      R("KarMMa-3", "NCT03651128", "Compared ide-cel CAR T with standard regimens in triple-class-exposed relapsed or refractory multiple myeloma."),
+      F("PLASMA-PALOOZA"),
+      R("ZUMA-7", "NCT03391466", "Compared axicabtagene ciloleucel CAR T with standard of care in relapsed or refractory large B-cell lymphoma."),
+      R("ALUMMINATE", "NCT06232707", "A registered phase 3 study of alnuctamab in relapsed or refractory myeloma, but it was withdrawn with 0 participants enrolled. The name is real; the trial never ran.", "Stanford’s clinical trials site still lists it.")
+    ]},
+    { topic: "Stanford and Palo Alto sites", items: [
+      R("ACCIO", "NCT04267848", "Yes, it’s also the Harry Potter summoning charm. The registry title is “Chemo-IO [ACCIO],” a lung cancer trial adding immunotherapy to usual chemotherapy.", "Stanford Cancer Institute Palo Alto is a site, with Dr. Heather Wakelee as principal investigator."),
+      F("RANDOMIZE-ME"),
+      R("MODERN", "NCT05987241", "Uses tumor DNA circulating in the blood to guide immunotherapy after surgery for urothelial cancer.", "Stanford Cancer Institute Palo Alto is a site, with Dr. Ali Khaki as principal investigator."),
+      F("CHEMO-RAMA"),
+      R("VISION", "NCT03511664", "An international phase 3 study of 177Lu-PSMA-617 in PSMA-positive metastatic castration-resistant prostate cancer.", "Stanford’s clinical trials site lists it, naming Dr. Sandy Srinivas.")
+    ]},
+    { topic: "Lung and breast classics", items: [
+      F("AE-GALORE"),
+      R("FLAURA", "NCT02296125", "Randomized 556 patients with EGFR-mutated advanced non-small cell lung cancer to osimertinib or a standard EGFR inhibitor."),
+      F("CRF-CARNIVAL"),
+      R("KEYNOTE-024", "NCT02142738", "Described as the first phase III study to show immunotherapy beating platinum chemotherapy as first-line lung cancer treatment."),
+      F("ENDPOINT-ODYSSEY"),
+      R("MONALEESA-2", "NCT01958021", "Stands for Mammary Oncology Assessment of LEE011’s (Ribociclib’s) Efficacy and Safety. A backronym if there ever was one.")
+    ]}
+  ];
+
+  var app = document.getElementById("app");
+  var state = { i: 0, correct: 0, total: 0, results: [] };
+
+  function shuffle(a) {
+    a = a.slice();
+    for (var k = a.length - 1; k > 0; k--) {
+      var j = Math.floor(Math.random() * (k + 1)); var t = a[k]; a[k] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function clear() { while (app.firstChild) app.removeChild(app.firstChild); }
+
+  function start() {
+    state = { i: 0, correct: 0, total: 0, results: [] };
+    clear();
+    var tag = el("div", "tag");
+    tag.appendChild(el("small", null, "How it works"));
+    tag.appendChild(el("p", "clue", "Tap every name you think is a real trial, then check your answers."));
+    app.appendChild(tag);
+    app.appendChild(el("p", "note", "Six themed rounds, about five minutes. Each round has more than one real trial and more than one made-up name. When you check a round, you will see the ClinicalTrials.gov ID for every real trial so you can confirm it. The decoys are invented, and any resemblance to a real study is a coincidence."));
+    var go = el("button", "btn", "Start guessing");
+    go.type = "button";
+    go.addEventListener("click", showRound);
+    app.appendChild(go);
+    go.focus({ preventScroll: true });
+  }
+
+  function progress() {
+    var bar = el("div", "progress");
+    bar.appendChild(el("span", null, "Round " + (state.i + 1) + " of " + ROUNDS.length));
+    var dots = el("div", "dots");
+    dots.setAttribute("aria-hidden", "true");
+    for (var k = 0; k < ROUNDS.length; k++) {
+      dots.appendChild(el("span", "dot" + (k < state.results.length ? " done" : (k === state.i ? " now" : ""))));
+    }
+    bar.appendChild(dots);
+    return bar;
+  }
+
+  function showRound() {
+    var r = ROUNDS[state.i];
+    clear();
+    app.appendChild(progress());
+    var tag = el("div", "tag");
+    tag.appendChild(el("small", null, r.topic));
+    tag.appendChild(el("p", "clue", "Tap every name that is a real trial."));
+    app.appendChild(tag);
+    var box = el("div", "options");
+    var items = shuffle(r.items);
+    var buttons = [];
+    items.forEach(function (it) {
+      var b = el("button", "opt", it.name);
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      });
+      buttons.push({ btn: b, item: it });
+      box.appendChild(b);
+    });
+    app.appendChild(box);
+    var check = el("button", "btn", "Check my answers");
+    check.type = "button";
+    check.addEventListener("click", function () { checkRound(buttons, check); });
+    app.appendChild(check);
+  }
+
+  function checkRound(buttons, checkBtn) {
+    var r = ROUNDS[state.i];
+    var right = 0;
+    buttons.forEach(function (o) {
+      var picked = o.btn.getAttribute("aria-pressed") === "true";
+      var ok = picked === o.item.real;
+      if (ok) right++;
+      o.btn.disabled = true;
+      o.btn.className += ok ? " ok" : " no";
+      var msg = o.item.real ? (picked ? "✓ Real trial" : "✗ Real trial, you missed it") : (picked ? "✗ Made up, you picked it" : "✓ Made up");
+      o.btn.appendChild(el("span", "badge", msg));
+    });
+    state.correct += right; state.total += buttons.length;
+    state.results.push({ topic: r.topic, right: right, of: buttons.length });
+    checkBtn.parentNode.removeChild(checkBtn);
+
+    var why = el("div", "why");
+    why.appendChild(el("strong", null, right + " of " + buttons.length + " correct. Here are the real ones, with registry IDs:"));
+    var ul = el("ul", "ids");
+    r.items.filter(function (x) { return x.real; }).forEach(function (x) {
+      var li = el("li");
+      var head = el("div");
+      head.appendChild(el("span", "nm", x.name));
+      var a = el("a", null, x.nct);
+      a.href = NCT + x.nct; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.setAttribute("aria-label", "Open " + x.nct + " on ClinicalTrials.gov");
+      head.appendChild(a);
+      li.appendChild(head);
+      li.appendChild(el("p", null, x.fact));
+      if (x.stanford) li.appendChild(el("p", "st", "Stanford connection: " + x.stanford));
+      ul.appendChild(li);
+    });
+    why.appendChild(ul);
+    app.appendChild(why);
+
+    var last = state.i === ROUNDS.length - 1;
+    var next = el("button", "btn", last ? "See my score" : "Next round");
+    next.type = "button";
+    next.addEventListener("click", function () {
+      if (last) showScore(); else { state.i++; showRound(); window.scrollTo(0, 0); }
+    });
+    app.appendChild(next);
+    next.focus();
+  }
+
+  function verdictFor(p) {
+    if (p === 1) return "Perfect. You could write the protocol.";
+    if (p >= 0.8) return "Strong. You clearly read the fine print.";
+    if (p >= 0.6) return "Solid, and trial names really are that strange.";
+    return "The decoys got you, and honestly they’re convincing.";
+  }
+
+  function showScore() {
+    clear();
+    var sc = el("p", "score", String(state.correct));
+    sc.appendChild(el("span", null, " / " + state.total));
+    app.appendChild(sc);
+    app.appendChild(el("p", "verdict", verdictFor(state.correct / state.total)));
+    var shareText = "I got " + state.correct + "/" + state.total + " on “Real or fake trial names?” Can you beat me?";
+    var share = el("button", "btn", "Copy my score");
+    share.type = "button";
+    var note = el("span", "copied", "");
+    share.addEventListener("click", function () {
+      var done = function () { note.textContent = "Copied. Paste it in the chat."; };
+      var fail = function () { note.textContent = shareText; };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareText).then(done, fail);
+        else fail();
+      } catch (e) { fail(); }
+    });
+    var again = el("button", "btn ghost", "Play again");
+    again.type = "button";
+    again.addEventListener("click", start);
+    app.appendChild(share); app.appendChild(again); app.appendChild(note);
+    var list = el("ul", "recap");
+    state.results.forEach(function (r) {
+      var li = el("li");
+      li.appendChild(el("span", null, r.topic));
+      li.appendChild(el("span", null, r.right + " / " + r.of));
+      list.appendChild(li);
+    });
+    app.appendChild(list);
+    window.scrollTo(0, 0);
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
