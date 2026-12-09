@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas, but make it a protocol</title>
+<meta name="claude:search" content="A short self-scoring holiday quiz where each Christmas tradition is matched to the clinical research term it resembles, such as the naughty-or-nice list and eligibility criteria. Eight questions, instant feedback after each answer, and a final score to compare with coworkers. Looks like a festive green and red quiz card. Also known as a Christmas trivia game or clinical research holiday icebreaker.">
+<style>
+:root {
+  --bg: #F4F7F3;
+  --surface: #FFFFFF;
+  --ink: #16282A;
+  --muted: #4E6468;
+  --line: #CFDBD3;
+  --accent: #12503B;
+  --accent-ink: #FFFFFF;
+  --red: #B3203B;
+  --ok-bg: #E2F1E8;
+  --bad-bg: #FBE4E9;
+  --tag: #FFF0C9;
+  --tag-edge: #D9A441;
+  --band: #12503B;
+  --band-ink: #FFFFFF;
+  --display: Georgia, "Times New Roman", serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1714; --surface: #14231F; --ink: #EEF4F0; --muted: #A9BBB4; --line: #29403A;
+    --accent: #3FA37A; --accent-ink: #06130E; --red: #FF7A90;
+    --ok-bg: #173A2C; --bad-bg: #3F1D27; --tag: #3A3220; --tag-edge: #C79A3E;
+    --band: #0F3A2C; --band-ink: #EEF4F0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1714; --surface: #14231F; --ink: #EEF4F0; --muted: #A9BBB4; --line: #29403A;
+  --accent: #3FA37A; --accent-ink: #06130E; --red: #FF7A90;
+  --ok-bg: #173A2C; --bad-bg: #3F1D27; --tag: #3A3220; --tag-edge: #C79A3E;
+  --band: #0F3A2C; --band-ink: #EEF4F0;
+  color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.5 var(--body); -webkit-text-size-adjust: 100%;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--band); z-index: 10; }
+.band { background: var(--band); color: var(--band-ink); padding: 28px 20px 30px; }
+.wrap { max-width: 560px; margin: 0 auto; }
+h1 { font: 800 clamp(30px, 8vw, 42px)/1.05 var(--display); margin: 0 0 10px; letter-spacing: -0.01em; }
+.lede { margin: 0; opacity: .92; max-width: 46ch; }
+main { padding: 22px 20px 48px; }
+.progress { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+.dots { display: flex; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.dot.now { background: var(--accent); }
+.dot.ok { background: var(--accent); opacity: .55; }
+.dot.bad { background: var(--red); opacity: .7; }
+
+/* gift tag: the one memorable element */
+.tag {
+  position: relative; background: var(--tag); color: #2B2412;
+  padding: 30px 22px 22px 56px; margin-bottom: 18px;
+  clip-path: polygon(34px 0, 100% 0, 100% 100%, 34px 100%, 0 50%);
+  border-radius: 6px;
+}
+:root[data-theme="dark"] .tag { color: #F6EBCB; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag { color: #F6EBCB; } }
+.tag::before {
+  content: ""; position: absolute; left: 26px; top: 50%; width: 12px; height: 12px;
+  margin-top: -6px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2px var(--tag-edge);
+}
+.tag small { display: block; font-size: 14px; opacity: .75; margin-bottom: 4px; }
+.tag .clue { font: 600 clamp(22px, 6vw, 28px)/1.2 var(--display); margin: 0; }
+
+.q { margin: 0 0 12px; color: var(--muted); }
+.options { display: grid; gap: 10px; }
+button { font: inherit; color: inherit; }
+.opt {
+  text-align: left; width: 100%; min-height: 52px; padding: 12px 16px;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 10px; cursor: pointer;
+}
+.opt:hover:not([disabled]) { border-color: var(--accent); }
+.opt[disabled] { cursor: default; }
+.opt.right { background: var(--ok-bg); border-color: var(--accent); font-weight: 600; }
+.opt.wrong { background: var(--bad-bg); border-color: var(--red); }
+:focus-visible { outline: 3px solid var(--tag-edge); outline-offset: 2px; }
+
+.why { margin-top: 16px; padding: 14px 16px; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; }
+.why strong { display: block; margin-bottom: 2px; }
+.btn {
+  display: inline-block; margin-top: 16px; min-height: 48px; padding: 12px 22px; border: 0; border-radius: 10px;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; cursor: pointer;
+}
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); margin-left: 8px; }
+.score { font: 800 clamp(64px, 20vw, 96px)/1 var(--display); margin: 8px 0 0; color: var(--accent); }
+.score span { font-size: .45em; color: var(--muted); font-weight: 600; }
+.verdict { font: 600 24px/1.25 var(--display); margin: 8px 0 8px; }
+.recap { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.recap li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.recap .mark { flex: none; width: 1.4em; font-weight: 800; }
+.recap .ok { color: var(--accent); }
+.recap .no { color: var(--red); }
+.copied { margin-left: 10px; color: var(--muted); font-size: 15px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) { .opt, .btn { transition: border-color .15s, background-color .15s; } }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Christmas, but make it a protocol</h1>
+    <p class="lede">Eight holiday traditions, each secretly a clinical research term. Pick the match and see how many you get.</p>
+  </div>
+</header>
+<main>
+  <div class="wrap" id="app" aria-live="polite"></div>
+</main>
+
+<script>
+(function () {
+  var QUESTIONS = [
+    { clue: "Santa’s naughty-or-nice list", answer: "Inclusion and exclusion criteria",
+      wrong: ["Informed consent", "Randomization", "Database lock"],
+      why: "It decides who makes the list and who doesn’t, just like eligibility criteria decide who can join a study." },
+    { clue: "The Elf on the Shelf, watching and reporting back", answer: "Study monitor (CRA)",
+      wrong: ["Placebo", "Delegation log", "Case report form"],
+      why: "A monitor visits the site, checks that everything is done by the book, and reports back to the sponsor." },
+    { clue: "Drawing Secret Santa names from a hat", answer: "Randomization",
+      wrong: ["Screen failure", "Dose escalation", "Washout period"],
+      why: "Chance, not choice, decides who gets whom, the same idea as assigning participants to study arms." },
+    { clue: "Santa checking his list twice", answer: "Source data verification",
+      wrong: ["Protocol amendment", "Enrollment", "Informed consent"],
+      why: "Comparing what was recorded against the original records to make sure they match." },
+    { clue: "An advent calendar, one planned door per day", answer: "Schedule of assessments",
+      wrong: ["Adverse event", "Randomization", "Placebo"],
+      why: "It lays out exactly what happens at each visit and when, in order." },
+    { clue: "Santa’s sleigh route, which can’t change without sign-off", answer: "Protocol",
+      wrong: ["Case report form", "Adverse event", "Screen failure"],
+      why: "Everyone follows the plan exactly, and any change needs a formal amendment and approval." },
+    { clue: "Christmas Eve at midnight: everything is final, no more changes", answer: "Database lock",
+      wrong: ["Protocol deviation", "Enrollment", "Washout period"],
+      why: "Once the data are clean and checked, the database is locked so nothing can be edited." },
+    { clue: "Peeking at your gift before Christmas morning", answer: "Unblinding",
+      wrong: ["Randomization", "Informed consent", "Database lock"],
+      why: "Finding out early what you got. In a study, it means revealing who received which treatment." }
+  ];
+  var app = document.getElementById("app");
+  var state = { i: 0, score: 0, results: [] };
+
+  function shuffle(a) {
+    a = a.slice();
+    for (var k = a.length - 1; k > 0; k--) {
+      var j = Math.floor(Math.random() * (k + 1)); var t = a[k]; a[k] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function clear() { while (app.firstChild) app.removeChild(app.firstChild); }
+
+  function start() {
+    state = { i: 0, score: 0, results: [] };
+    clear();
+    var tag = el("div", "tag");
+    tag.appendChild(el("small", null, "How it works"));
+    tag.appendChild(el("p", "clue", "Match each holiday tradition to the research term it resembles."));
+    app.appendChild(tag);
+    app.appendChild(el("p", "q", "Eight questions, about three minutes. You will see the answer after each one, then your score at the end."));
+    var go = el("button", "btn", "Start matching");
+    go.type = "button";
+    go.addEventListener("click", function () { showQuestion(); });
+    app.appendChild(go);
+    go.focus({ preventScroll: true });
+  }
+
+  function progress(answeredIdx) {
+    var bar = el("div", "progress");
+    bar.appendChild(el("span", null, "Question " + (state.i + 1) + " of " + QUESTIONS.length));
+    var dots = el("div", "dots");
+    dots.setAttribute("aria-hidden", "true");
+    for (var k = 0; k < QUESTIONS.length; k++) {
+      var c = "dot";
+      if (k < state.results.length) c += state.results[k].ok ? " ok" : " bad";
+      else if (k === state.i) c += " now";
+      dots.appendChild(el("span", c));
+    }
+    bar.appendChild(dots);
+    return bar;
+  }
+
+  function showQuestion() {
+    var q = QUESTIONS[state.i];
+    clear();
+    app.appendChild(progress());
+    var tag = el("div", "tag");
+    tag.appendChild(el("small", null, "Holiday tradition"));
+    tag.appendChild(el("p", "clue", q.clue));
+    app.appendChild(tag);
+    app.appendChild(el("p", "q", "Which clinical research term is it?"));
+    var box = el("div", "options");
+    var opts = shuffle([q.answer].concat(q.wrong));
+    var buttons = [];
+    opts.forEach(function (text) {
+      var b = el("button", "opt", text);
+      b.type = "button";
+      b.addEventListener("click", function () { answer(text, buttons, box); });
+      buttons.push(b);
+      box.appendChild(b);
+    });
+    app.appendChild(box);
+  }
+
+  function answer(choice, buttons, box) {
+    var q = QUESTIONS[state.i];
+    var ok = choice === q.answer;
+    if (ok) state.score++;
+    state.results.push({ clue: q.clue, answer: q.answer, ok: ok });
+    buttons.forEach(function (b) {
+      b.disabled = true;
+      if (b.textContent === q.answer) b.className += " right";
+      else if (b.textContent === choice) b.className += " wrong";
+    });
+    var why = el("div", "why");
+    why.appendChild(el("strong", null, ok ? "Nice list. That’s right." : "Not quite. It’s " + q.answer + "."));
+    why.appendChild(el("span", null, q.why));
+    app.appendChild(why);
+    var last = state.i === QUESTIONS.length - 1;
+    var next = el("button", "btn", last ? "See my score" : "Next question");
+    next.type = "button";
+    next.addEventListener("click", function () {
+      if (last) showScore(); else { state.i++; showQuestion(); }
+    });
+    app.appendChild(next);
+    next.focus();
+  }
+
+  function verdictFor(s) {
+    if (s === 8) return "Perfect. Santa is promoting you to Principal Investigator.";
+    if (s >= 6) return "Solid. You made the nice list.";
+    if (s >= 4) return "Right on the line between naughty and nice.";
+    return "Naughty list this year, but there’s time for a rematch.";
+  }
+
+  function showScore() {
+    clear();
+    var sc = el("p", "score", String(state.score));
+    sc.appendChild(el("span", null, " / " + QUESTIONS.length));
+    app.appendChild(sc);
+    app.appendChild(el("p", "verdict", verdictFor(state.score)));
+    var shareText = "I scored " + state.score + "/" + QUESTIONS.length + " on “Christmas, but make it a protocol.” Can you beat me?";
+    var share = el("button", "btn", "Copy my score");
+    share.type = "button";
+    var note = el("span", "copied", "");
+    share.addEventListener("click", function () {
+      var done = function () { note.textContent = "Copied. Paste it in the chat."; };
+      var fail = function () { note.textContent = shareText; };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareText).then(done, fail);
+        else fail();
+      } catch (e) { fail(); }
+    });
+    var again = el("button", "btn ghost", "Play again");
+    again.type = "button";
+    again.addEventListener("click", start);
+    app.appendChild(share);
+    app.appendChild(again);
+    app.appendChild(note);
+    var list = el("ul", "recap");
+    state.results.forEach(function (r) {
+      var li = el("li");
+      li.appendChild(el("span", "mark " + (r.ok ? "ok" : "no"), r.ok ? "✓" : "✗"));
+      li.appendChild(el("span", null, r.clue + " = " + r.answer));
+      list.appendChild(li);
+    });
+    app.appendChild(list);
+    window.scrollTo(0, 0);
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
